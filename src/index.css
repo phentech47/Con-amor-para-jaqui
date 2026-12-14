@@ -1,0 +1,1094 @@
+@import "tailwindcss";
+
+/*
+ * Paleta principal de Jaqui + Sistema de Motion (60fps, compositor-only):
+ * - Base cálida: Beige (#F5EFE6) y Lino claro (#FAF7F2)
+ * - Profundidad: Azul suave/profundo (#1E324A / #2C486B)
+ * - Acentos: Rojo editorial (#B91C1C) y Negro tinta (#141312)
+ * - Hilo sutil mandarina: (#D96B27)
+ */
+@layer base {
+  :root {
+    --bg-beige: #f5efe6;
+    --surface-linen: #faf7f2;
+    --surface-sand: #ebe2d3;
+    --ink-black: #141312;
+    --ink-muted: #524b44;
+    --blue-deep: #1e324a;
+    --blue-soft: #315073;
+    --accent-red: #b91c1c;
+    --accent-tangerine: #d96b27;
+
+    /* Tokens de movimiento personalizados */
+    --ease-spring-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-pop: cubic-bezier(0.34, 1.38, 0.64, 1);
+    --ease-gentle: cubic-bezier(0.25, 1, 0.5, 1);
+
+    --dur-micro: 260ms;
+    --dur-sheet: 640ms;
+    --dur-section: 820ms;
+    --dur-stanza: 860ms;
+  }
+
+  html {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-beige);
+    color: var(--ink-black);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-beige);
+    color: var(--ink-black);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: "Fraunces", Georgia, serif;
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
+.pb-safe-page {
+  padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* ============================================================================
+ * KEYFRAMES (Solo transform + opacity para mantener 60fps sin layout thrashing)
+ * ============================================================================ */
+
+@keyframes fadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.988);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sectionForward {
+  0% {
+    opacity: 0;
+    transform: translate3d(14px, 12px, 0) scale(0.982);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sectionBackward {
+  0% {
+    opacity: 0;
+    transform: translate3d(-14px, 12px, 0) scale(0.982);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes stanzaReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.986);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes staggerLine {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes scaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes giftUnlock {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.95);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.022);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes lockOpenPop {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.7) rotate(-14deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes fabMorph {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sheetEnter {
+  0% {
+    opacity: 0.4;
+    transform: translate3d(0, 100%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sheetExit {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+@keyframes backdropEnter {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes backdropExit {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes snackbarEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes snackbarExit {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+  }
+}
+
+@keyframes floatMandarina {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(7px, -13px, 0) rotate(4.5deg);
+  }
+}
+
+@keyframes lanternSwayRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.78) rotate(-2deg);
+  }
+  12% {
+    opacity: 0.96;
+  }
+  38% {
+    transform: translate3d(calc(var(--drift-x, 18px) * 0.45), -110px, 0) scale(0.94) rotate(3deg);
+  }
+  70% {
+    opacity: 0.9;
+    transform: translate3d(calc(var(--drift-x, 18px) * -0.25), -230px, 0) scale(1.03) rotate(-3deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-x, 18px), -340px, 0) scale(1.1) rotate(2deg);
+  }
+}
+
+/* ============================================================================
+ * CLASES UTILITARIAS DE ANIMACIÓN
+ * ============================================================================ */
+
+.fade-up {
+  animation: fadeUp var(--dur-section) var(--ease-out-expo) both;
+  will-change: transform, opacity;
+}
+
+.section-transition-forward {
+  animation: sectionForward var(--dur-section) var(--ease-out-expo) both;
+  will-change: transform, opacity;
+}
+
+.section-transition-backward {
+  animation: sectionBackward var(--dur-section) var(--ease-out-expo) both;
+  will-change: transform, opacity;
+}
+
+.stanza-enter {
+  animation: stanzaReveal var(--dur-stanza) var(--ease-out-expo) both;
+  will-change: transform, opacity;
+}
+
+.stagger-line {
+  animation: staggerLine 440ms var(--ease-gentle) both;
+  animation-delay: calc(var(--stagger-index, 0) * 75ms);
+}
+
+.reveal-stagger {
+  animation: fadeUp 440ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--stagger-index, 0) * 55ms);
+  will-change: transform, opacity;
+}
+
+.scale-in {
+  animation: scaleIn 260ms var(--ease-pop) both;
+}
+
+.unlock-animation {
+  animation: giftUnlock 460ms var(--ease-pop) both;
+  will-change: transform, opacity;
+}
+
+.lock-open-pop {
+  animation: lockOpenPop 420ms var(--ease-pop) both;
+}
+
+.fab-morph {
+  animation: fabMorph 260ms var(--ease-pop) both;
+  will-change: transform, opacity;
+}
+
+.sheet-enter {
+  animation: sheetEnter var(--dur-sheet) var(--ease-spring-sheet) both;
+  will-change: transform, opacity;
+}
+
+.sheet-exit {
+  animation: sheetExit 240ms var(--ease-spring-sheet) forwards;
+  will-change: transform, opacity;
+}
+
+.sheet-backdrop-enter {
+  animation: backdropEnter 260ms ease-out both;
+}
+
+.sheet-backdrop-exit {
+  animation: backdropExit 220ms ease-in forwards;
+}
+
+.snackbar-enter {
+  animation: snackbarEnter 280ms var(--ease-out-expo) both;
+  will-change: transform, opacity;
+}
+
+.snackbar-exit {
+  animation: snackbarExit 220ms var(--ease-gentle) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-float-mandarina {
+  animation: floatMandarina 8.5s ease-in-out infinite;
+}
+
+.animate-lantern-rise {
+  animation: lanternSwayRise var(--lantern-dur, 6.4s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Micro-interacciones táctiles de tarjetas y botones */
+.card-interactive {
+  transition:
+    transform var(--dur-micro) var(--ease-out-expo),
+    box-shadow var(--dur-micro) var(--ease-out-expo),
+    border-color var(--dur-micro) ease,
+    background-color var(--dur-micro) ease;
+}
+.card-interactive:hover {
+  transform: translate3d(0, -2px, 0);
+}
+.card-interactive:active {
+  transform: scale(0.978);
+}
+
+/* ============================================================================
+ * SISTEMA ORGÁNICO DE BOTONES (Siluetas suaves, colores cálidos y brillo sedoso)
+ * En @layer components para respetar utilidades de Tailwind como absolute/fixed.
+ * ============================================================================ */
+
+@layer components {
+  .btn-tactile {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      transform 300ms var(--ease-pop),
+      background 320ms var(--ease-gentle),
+      background-color 300ms var(--ease-gentle),
+      border-color 300ms var(--ease-gentle),
+      color 260ms var(--ease-gentle),
+      box-shadow 340ms var(--ease-out-expo);
+  }
+
+  .btn-tactile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      112deg,
+      transparent 24%,
+      rgba(255, 248, 236, 0.28) 48%,
+      transparent 72%
+    );
+    transform: translate3d(-135%, 0, 0);
+    transition: transform 760ms var(--ease-out-expo);
+  }
+
+  .btn-tactile > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .btn-tactile:hover:not(:disabled) {
+    transform: translate3d(0, -2px, 0);
+  }
+
+  .btn-tactile:hover:not(:disabled)::before {
+    transform: translate3d(135%, 0, 0);
+  }
+
+  .btn-tactile:active:not(:disabled) {
+    transform: scale(0.965) translate3d(0, 1px, 0);
+  }
+
+  /* Primario: Lacre cálido & atardecer mandarina */
+  .btn-wax {
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #c95232 0%, #ad2d2d 54%, #8d1d29 100%);
+    color: #faf7f2;
+    border: 1px solid rgba(255, 236, 212, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 245, 230, 0.34),
+      inset 0 -2px 5px rgba(74, 12, 18, 0.28),
+      0 10px 24px -10px rgba(149, 32, 38, 0.52);
+  }
+
+  .btn-wax:hover:not(:disabled) {
+    background: linear-gradient(135deg, #d65c39 0%, #b93331 54%, #9b222f 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 248, 238, 0.42),
+      inset 0 -2px 5px rgba(74, 12, 18, 0.25),
+      0 14px 28px -10px rgba(185, 56, 44, 0.58);
+  }
+
+  /* Especial Enredados: Brillo dorado de globo de cantoya */
+  .btn-lantern {
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #df782c 0%, #bf3b2a 55%, #8f202c 100%);
+    color: #fffbf4;
+    border: 1px solid rgba(254, 240, 184, 0.36);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 247, 214, 0.46),
+      inset 0 -2px 6px rgba(82, 18, 20, 0.32),
+      0 12px 28px -8px rgba(223, 120, 44, 0.54);
+  }
+
+  .btn-lantern:hover:not(:disabled) {
+    background: linear-gradient(135deg, #ea8434 0%, #cb422f 55%, #9c2531 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 250, 224, 0.55),
+      0 16px 34px -8px rgba(236, 136, 52, 0.66);
+  }
+
+  /* Secundario profundo: Cielo nocturno azul índigo */
+  .btn-twilight {
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #2d4a6e 0%, #1e324a 58%, #152436 100%);
+    color: #faf7f2;
+    border: 1px solid rgba(243, 213, 181, 0.22);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 247, 236, 0.22),
+      inset 0 -2px 5px rgba(10, 18, 28, 0.35),
+      0 10px 24px -12px rgba(21, 36, 54, 0.58);
+  }
+
+  .btn-twilight:hover:not(:disabled) {
+    background: linear-gradient(135deg, #35567e 0%, #243c58 58%, #1a2d43 100%);
+    border-color: rgba(243, 213, 181, 0.36);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 247, 236, 0.28),
+      0 14px 28px -10px rgba(21, 36, 54, 0.64);
+  }
+
+  /* Papel artesanal lino sobre fondos claros */
+  .btn-linen {
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #fffdf9 0%, #f3eadc 100%);
+    color: #1e324a;
+    border: 1px solid rgba(138, 98, 66, 0.22);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      0 5px 14px -8px rgba(68, 48, 30, 0.26);
+  }
+
+  .btn-linen:hover:not(:disabled) {
+    background: linear-gradient(180deg, #fffaf2 0%, #ecdfcc 100%);
+    border-color: rgba(217, 107, 39, 0.42);
+    color: #141312;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 8px 18px -8px rgba(185, 92, 36, 0.24);
+  }
+
+  /* Cristal lunar suave sobre fondos nocturnos */
+  .btn-moonlight {
+    border-radius: 9999px;
+    background: linear-gradient(
+      135deg,
+      rgba(250, 247, 242, 0.15) 0%,
+      rgba(243, 213, 181, 0.08) 100%
+    );
+    color: #faf7f2;
+    border: 1px solid rgba(243, 213, 181, 0.28);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 250, 242, 0.22),
+      0 8px 20px -12px rgba(0, 0, 0, 0.45);
+  }
+
+  .btn-moonlight:hover:not(:disabled) {
+    background: linear-gradient(
+      135deg,
+      rgba(250, 247, 242, 0.24) 0%,
+      rgba(243, 213, 181, 0.14) 100%
+    );
+    border-color: rgba(243, 213, 181, 0.48);
+  }
+
+  /* Botón sutil fantasma sobre fondos oscuros */
+  .btn-ghost-dark {
+    border-radius: 9999px;
+    color: rgba(250, 247, 242, 0.82);
+    border: 1px solid transparent;
+  }
+
+  .btn-ghost-dark:hover:not(:disabled) {
+    color: #faf7f2;
+    background: rgba(250, 247, 242, 0.11);
+    border-color: rgba(243, 213, 181, 0.22);
+  }
+
+  /* Opciones interactivas orgánicas (Nuestro día, filtros y capítulos) */
+  .btn-choice {
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #fcf8f1 0%, #f1e6d6 100%);
+    color: #2c2621;
+    border: 1px solid rgba(138, 98, 66, 0.2);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 3px 10px -6px rgba(68, 48, 30, 0.22);
+  }
+
+  .btn-choice:hover:not(:disabled) {
+    background: linear-gradient(180deg, #fffcf6 0%, #eadac4 100%);
+    border-color: rgba(217, 107, 39, 0.42);
+  }
+
+  /* Botón suave destructivo / quitar canción */
+  .btn-rose-outline {
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #fff7f5 0%, #f8e5e2 100%);
+    color: #a92828;
+    border: 1px solid rgba(185, 28, 28, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  .btn-rose-outline:hover:not(:disabled) {
+    background: linear-gradient(180deg, #fff1ee 0%, #f3d6d2 100%);
+    border-color: rgba(185, 28, 28, 0.46);
+  }
+}
+
+/* Todos los scrollbars / sliders invisibles manteniendo scroll fluido en móvil y escritorio */
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+  background: transparent;
+}
+
+/* Ocultar cualquier control visual de slider nativo si llegara a existir */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  opacity: 0;
+}
+input[type='range']::-moz-range-thumb {
+  opacity: 0;
+  border: 0;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Partículas suaves de luz cálida para atmósfera cinematográfica */
+@keyframes cinemaMoteFloat {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translate3d(0, 0, 0) scale(0.92);
+  }
+  50% {
+    opacity: 0.72;
+    transform: translate3d(6px, -16px, 0) scale(1.12);
+  }
+}
+
+.animate-cinema-mote {
+  animation: cinemaMoteFloat 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Pequeñas estrellas en el fondo beige que brillan suavemente de a poco */
+@keyframes starTwinkleSoft {
+  0%,
+  100% {
+    opacity: 0.14;
+    transform: scale(0.76) rotate(0deg);
+  }
+  50% {
+    opacity: 0.68;
+    transform: scale(1.14) rotate(14deg);
+  }
+}
+
+.animate-star-twinkle {
+  animation: starTwinkleSoft 6.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Saludo suave de patita y orejitas para Cinnamoroll */
+@keyframes cinnamorollPawWave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+  75% {
+    transform: rotate(-12deg);
+  }
+}
+
+@keyframes cinnamorollEarFloat {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+.cinnamoroll-paw-wave {
+  animation: cinnamorollPawWave 1.5s ease-in-out infinite;
+}
+
+.cinnamoroll-ear-left {
+  animation: cinnamorollEarFloat 2.8s ease-in-out infinite;
+}
+
+.cinnamoroll-ear-right {
+  animation: cinnamorollEarFloat 2.8s ease-in-out infinite reverse;
+}
+
+/* ============================================================================
+ * MINI-JUEGOS SECRETOS Y CINEMÁTICAS DE CUPONES
+ * ============================================================================ */
+
+@keyframes tangerineHeaderDrop {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  28% {
+    transform: translate3d(0, -5px, 0) rotate(-14deg) scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(4px, 72px, 0) rotate(130deg) scale(0.85);
+    opacity: 0;
+  }
+}
+
+@keyframes tangerineFallStage {
+  0% {
+    transform: translate3d(0, -110px, 0) rotate(-24deg) scale(0.76);
+    opacity: 0;
+  }
+  38% {
+    transform: translate3d(0, 8px, 0) rotate(8deg) scale(1.06, 0.92);
+    opacity: 1;
+  }
+  56% {
+    transform: translate3d(0, -10px, 0) rotate(-4deg) scale(0.98, 1.03);
+    opacity: 1;
+  }
+  72% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes tangerineSplitLeft {
+  0%,
+  55% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(-24px, 12px, 0) rotate(-28deg);
+  }
+}
+
+@keyframes tangerineSplitRight {
+  0%,
+  55% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(24px, 12px, 0) rotate(28deg);
+  }
+}
+
+@keyframes couponRiseOut {
+  0%,
+  52% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.65) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, -14px, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes couponTicketPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.92) rotate(-1.4deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.015) rotate(0.4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes cameraFlashBloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  26% {
+    opacity: 0.95;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+@keyframes musicNoteFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.7) rotate(-8deg);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--note-x, 12px), -42px, 0) scale(1.12) rotate(12deg);
+  }
+}
+
+@keyframes giftBoxWiggle {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  20% {
+    transform: rotate(-8deg) scale(1.07);
+  }
+  40% {
+    transform: rotate(7deg) scale(1.09);
+  }
+  60% {
+    transform: rotate(-5deg) scale(1.05);
+  }
+  80% {
+    transform: rotate(4deg) scale(1.02);
+  }
+}
+
+@keyframes cornerInvitePulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes celestialPulseRing {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.92;
+  }
+}
+
+@keyframes vinylSpinFast {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-tangerine-header-drop {
+  animation: tangerineHeaderDrop 520ms cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+}
+
+.animate-tangerine-fall-stage {
+  animation: tangerineFallStage 1.35s var(--ease-out-expo) forwards;
+}
+
+.animate-tangerine-split-left {
+  animation: tangerineSplitLeft 1.35s var(--ease-out-expo) forwards;
+}
+
+.animate-tangerine-split-right {
+  animation: tangerineSplitRight 1.35s var(--ease-out-expo) forwards;
+}
+
+.animate-coupon-rise-out {
+  animation: couponRiseOut 1.35s var(--ease-pop) forwards;
+}
+
+.animate-coupon-ticket-pop {
+  animation: couponTicketPop 540ms var(--ease-pop) both;
+}
+
+.animate-camera-flash {
+  animation: cameraFlashBloom 700ms ease-out forwards;
+}
+
+.animate-music-note {
+  animation: musicNoteFloat 1.2s var(--ease-out-expo) forwards;
+}
+
+.animate-gift-wiggle {
+  animation: giftBoxWiggle 1.4s ease-in-out infinite;
+}
+
+.animate-corner-invite {
+  animation: cornerInvitePulse 2.8s ease-in-out infinite;
+}
+
+.animate-celestial-pulse {
+  animation: celestialPulseRing 1.8s ease-in-out infinite;
+}
+
+.animate-vinyl-spin {
+  animation: vinylSpinFast 1.4s linear infinite;
+}
+
+@keyframes turntableStageBackdropIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes turntableDeckEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes vinylPullFromCarton {
+  0% {
+    opacity: 0;
+    z-index: 15;
+    transform: translate3d(var(--pull-start-x, -242px), var(--pull-start-y, 0px), 0) scale(0.92) rotate(-18deg);
+  }
+  12% {
+    opacity: 0.98;
+    z-index: 15;
+    transform: translate3d(var(--pull-start-x, -242px), var(--pull-start-y, 0px), 0) scale(0.92) rotate(-18deg);
+  }
+  52% {
+    opacity: 1;
+    z-index: 15;
+    transform: translate3d(var(--pull-mid-x, -54px), var(--pull-mid-y, -14px), 0) scale(1.01) rotate(-4deg);
+  }
+  54% {
+    z-index: 25;
+  }
+  82% {
+    opacity: 1;
+    z-index: 25;
+    transform: translate3d(0px, -10px, 0) scale(1.03) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    z-index: 25;
+    transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes vinylTurntablePlatterSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.turntable-stage-vars {
+  --pull-start-x: 34px;
+  --pull-start-y: -210px;
+  --pull-mid-x: 108px;
+  --pull-mid-y: -116px;
+}
+
+@media (min-width: 640px) {
+  .turntable-stage-vars {
+    --pull-start-x: -240px;
+    --pull-start-y: 0px;
+    --pull-mid-x: -54px;
+    --pull-mid-y: -14px;
+  }
+}
+
+.animate-turntable-backdrop {
+  animation: turntableStageBackdropIn 300ms ease-out both;
+}
+
+.animate-turntable-deck-in {
+  animation: turntableDeckEnter 440ms var(--ease-out-expo) both;
+  will-change: transform, opacity;
+}
+
+.animate-vinyl-pull-from-carton {
+  animation: vinylPullFromCarton 1450ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  will-change: transform, opacity;
+}
+
+.animate-turntable-spin {
+  animation: vinylTurntablePlatterSpin 3.6s linear infinite;
+  will-change: transform;
+}
+
+@keyframes previewWaveBar {
+  0%,
+  100% {
+    transform: scaleY(0.38);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-preview-bar-1 {
+  transform-origin: bottom center;
+  animation: previewWaveBar 780ms ease-in-out infinite;
+}
+
+.animate-preview-bar-2 {
+  transform-origin: bottom center;
+  animation: previewWaveBar 640ms ease-in-out 160ms infinite;
+}
+
+.animate-preview-bar-3 {
+  transform-origin: bottom center;
+  animation: previewWaveBar 820ms ease-in-out 300ms infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .fade-up,
+  .section-transition-forward,
+  .section-transition-backward,
+  .stanza-enter,
+  .stagger-line,
+  .reveal-stagger,
+  .scale-in,
+  .unlock-animation,
+  .lock-open-pop,
+  .fab-morph,
+  .sheet-enter,
+  .sheet-exit,
+  .sheet-backdrop-enter,
+  .sheet-backdrop-exit,
+  .snackbar-enter,
+  .snackbar-exit,
+  .animate-float-mandarina,
+  .animate-lantern-rise,
+  .animate-cinema-mote,
+  .animate-star-twinkle,
+  .cinnamoroll-paw-wave,
+  .cinnamoroll-ear-left,
+  .cinnamoroll-ear-right,
+  .animate-tangerine-header-drop,
+  .animate-tangerine-fall-stage,
+  .animate-tangerine-split-left,
+  .animate-tangerine-split-right,
+  .animate-coupon-rise-out,
+  .animate-coupon-ticket-pop,
+  .animate-camera-flash,
+  .animate-music-note,
+  .animate-gift-wiggle,
+  .animate-corner-invite,
+  .animate-celestial-pulse,
+  .animate-vinyl-spin,
+  .animate-turntable-backdrop,
+  .animate-turntable-deck-in,
+  .animate-vinyl-pull-from-carton,
+  .animate-turntable-spin,
+  .animate-preview-bar-1,
+  .animate-preview-bar-2,
+  .animate-preview-bar-3 {
+    animation: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+  .card-interactive,
+  .btn-tactile {
+    transition: none !important;
+  }
+}
